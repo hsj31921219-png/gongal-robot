@@ -1,0 +1,445 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>공알 조립 3D</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, 처음 조립하는 사람을 위한 작업대
+   IDEA 작업대 위 3D 부품과 옆에 붙인 작업 카드(가이드 문장 그대로)
+   PICTURE 돌리고 확대되는 3D 조립 장면, 단계마다 부품이 제자리로 들어감
+   COLOUR 흰 바탕, 진한 잉크, 출력물 빨강, 개념도 회색, 강조 노랑
+   TYPE IBM Plex Sans KR 하나로 굵기 대비
+   LAYOUT 노트북: 왼쪽 3D 크게 + 오른쪽 작업 카드 / 폰: 3D 위, 카드 아래 */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#14161a);--panel:light-dark(#f4f5f7,#1c1f25);--ink:light-dark(#14171c,#eef0f3);--mute:light-dark(#5a626e,#a3abb7);--line:light-dark(#dfe2e7,#2c313a);--red:light-dark(#c8202a,#ff5a5f);--gray:#8a94a3;--hl:light-dark(#fff1b8,#4a3d0c);--hlb:light-dark(#e0b400,#f2c94c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding:12px max(2vw,16px,env(safe-area-inset-right,0px)) 10px max(2vw,16px,env(safe-area-inset-left,0px));border-bottom:1px solid var(--line)}
+h1{margin:0;font-size:24px;line-height:1.1;letter-spacing:-.02em}
+nav{display:flex;flex-wrap:wrap;gap:6px}
+nav button{font:600 15px/1 inherit;font-family:inherit;padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;min-height:42px}
+nav button[aria-current=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,440px);height:calc(100% - 70px)}
+#view{position:relative;background:radial-gradient(circle at 50% 40%,light-dark(#ffffff,#22262e),light-dark(#e9ecf0,#121418));overflow:hidden;touch-action:none}
+#view canvas{display:block;width:100%;height:100%}
+.lbls{position:absolute;inset:0;pointer-events:none}
+.lbl{font:600 13px/1.25 "IBM Plex Sans KR",system-ui,sans-serif;padding:3px 7px;border-radius:6px;background:light-dark(#ffffffee,#1c1f25ee);color:var(--ink);border:1px solid var(--line);white-space:nowrap;pointer-events:none}
+.lbl.c{border-style:dashed;color:var(--mute)}
+.lbl.r{border-color:var(--red);color:var(--red)}
+.lbl.big{font-size:15px;background:var(--hlb);color:#14171c;border-color:var(--hlb)}
+.lbl.off{visibility:hidden}
+.legend{position:absolute;left:12px;bottom:12px;display:flex;flex-direction:column;gap:4px;font-size:13px;background:light-dark(#ffffffdd,#1c1f25dd);padding:8px 10px;border-radius:8px;border:1px solid var(--line);pointer-events:none}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:6px}
+.sw-r{background:var(--red)}.sw-c{background:var(--gray);outline:2px dashed #5b6574;outline-offset:-2px}
+.hint{position:absolute;right:12px;top:10px;font-size:13px;color:var(--mute);pointer-events:none}
+#load{position:absolute;right:12px;bottom:12px;font-size:13px;color:var(--mute)}
+aside{border-left:1px solid var(--line);display:flex;flex-direction:column;background:var(--bg);overflow:hidden}
+#panel{overflow-y:auto;padding:18px 20px 12px;flex:1}
+#panel h2{font-size:22px;line-height:1.25;margin:0 0 8px;letter-spacing:-.01em}
+.intro{background:var(--panel);border-radius:10px;padding:10px 12px;margin:0 0 12px;font-size:15px}
+.intro table{border-collapse:collapse;margin-top:6px}.intro td{padding:2px 14px 2px 0}
+ol.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+ol.steps li{border:1px solid var(--line);border-radius:10px;padding:10px 12px 10px 46px;position:relative;cursor:pointer;font-size:15px;color:var(--mute)}
+ol.steps li::before{content:attr(data-n);position:absolute;left:10px;top:9px;width:26px;height:26px;border-radius:50%;background:var(--panel);color:var(--ink);font-weight:700;display:grid;place-items:center;font-size:14px}
+ol.steps li.on{background:var(--hl);border-color:var(--hlb);color:var(--ink);font-size:17px}
+ol.steps li.on::before{background:var(--hlb);color:#14171c}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9em;background:var(--panel);padding:1px 4px;border-radius:4px;overflow-wrap:anywhere}
+pre{overflow-x:auto;background:#14171c;color:#e8eaed;padding:10px 12px;border-radius:8px;font-size:13.5px;margin:8px 0 4px}
+pre code{background:none;padding:0;color:inherit}
+.sub{margin-top:6px;font-size:.95em}
+.note{font-size:14px;color:var(--mute);border-left:3px dashed var(--gray);padding:4px 0 4px 10px;margin:12px 0 4px}
+details{margin-top:12px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:15px}
+summary{font-weight:700;cursor:pointer;min-height:28px}
+details h4{margin:10px 0 2px;font-size:15px}details ul{margin:2px 0;padding-left:18px}
+.chain{display:grid;grid-template-columns:1fr;gap:6px;margin:10px 0 2px}
+.chain div{border-radius:8px;padding:6px 10px;font-size:14px;border:1.5px solid}
+.chain b{display:block;font-size:14.5px}
+.k1{border-color:#e0a63a;background:light-dark(#fff6e2,#3a2f17)}.k2{border-color:#d9534f;background:light-dark(#fdeaea,#3a1c1c)}.k3{border-color:#a9c3e6;background:light-dark(#f2f7fd,#1d2633)}.kp{border-color:#d9534f;background:light-dark(#fdeaea,#3a1c1c)}.kn{border-color:#555;background:light-dark(#eceef1,#262a31)}.k5{border-color:#4a86d8;background:light-dark(#e8f0fc,#1a2740)}
+.warn{color:var(--red);font-weight:700}
+.bar{display:flex;gap:8px;padding:10px 20px calc(10px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);align-items:center}
+.bar button{flex:1;font:700 16px/1 inherit;font-family:inherit;min-height:48px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.bar button.nx{background:var(--red);border-color:var(--red);color:#fff}
+.bar button:disabled{opacity:.4;cursor:default}
+#pos{font-size:14px;color:var(--mute);white-space:nowrap;padding:0 4px}
+@media(max-width:860px){
+ html,body{height:auto}
+ .wrap{display:block;height:auto}
+ #view{height:56svh;min-height:330px}
+ aside{border-left:0;border-top:1px solid var(--line)}
+ #panel{overflow:visible;padding:16px max(5vw,16px)}
+ .bar{position:sticky;bottom:0;background:var(--bg);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+ h1{font-size:21px}
+ .legend{font-size:12px;left:8px;bottom:8px}
+ .hint{display:none}
+}
+</style>
+
+<header>
+ <h1>공알 조립 3D</h1>
+ <nav id="tabs"></nav>
+</header>
+<div class="wrap">
+ <div id="view">
+  <div class="legend"><span><i class="sw-r"></i>빨강 = 실제 출력 파일(STL) 모양</span><span><i class="sw-c"></i>회색 점선 = 개념도, 실제와 다름</span></div>
+  <div class="hint">드래그 = 돌리기 · 휠/두 손가락 = 확대</div>
+  <div id="load">3D 파일 불러오는 중…</div>
+ </div>
+ <aside>
+  <div id="panel"></div>
+  <div class="bar"><button id="prev">← 이전</button><span id="pos"></span><button id="next" class="nx">다음 →</button></div>
+ </aside>
+</div>
+
+<script src="lib/three.min.js"></script>
+<script src="lib/OrbitControls.js"></script>
+<script src="lib/STLLoader.js"></script>
+<script src="lib/CSS2DRenderer.js"></script>
+<script src="stl-data.js"></script>
+<script>
+{
+/* ---------- 가이드 문장 (공알_신입작업가이드_1115개정판, 6~9-2장 그대로) ---------- */
+const NINE='<b>조립하는 동안 스위치 OFF, Pi 전원 뽑기.</b> 그림은 함께 받은 <code>공알_조립순서_그림.png</code>에도 있다.';
+const CH=[
+{id:'6',tab:'6 화면',title:'6. 화면 연결 (화면이 오면)',g:'G6',
+ note:'Pi 5 위 단자 자리(USB·40핀·CAM/DISP·전원·팬 단자)와 주황 리본 케이블, 빨강·검정 전원선(흰 꽂이), 검은 나사, 흰 어댑터는 올려 주신 사진을 보고 그렸어요. 크기는 대략이고, 화면 모양과 화면 쪽 단자 자리는 개념도예요(화면 설명서 그림 참조). 케이블이 지나가는 길도 개념도예요.',
+ steps:[
+ {t:'<b>Pi 전원을 뽑은 상태</b>에서 한다.',cam:[-70,60,300,-50,0,0]},
+ {t:'Pi에 쿨러가 붙어 있고 팬 선이 꽂혔는지 본다.',cam:[80,40,160,8,0,4]},
+ {t:'화면 상자의 <b>Pi 5용 리본 케이블</b>을 Pi의 화면 단자(CAM/DISP 표시가 있는 작은 단자 둘 중 하나)에 꽂는다.',sub:'– 검은 잠금 막대를 살짝 들고 → 금속 접점 방향을 <b>화면 설명서 그림대로</b> → 끝까지 밀고 → 막대를 내린다.',cam:[-25,-45,115,-10,-11,2]},
+ {t:'화면 전원선: <b>빨강 → 2번 핀, 검정 → 6번 핀.</b> Pi를 USB가 아래로 오게 놓으면 40핀이 오른쪽에 세로로 있고, <b>바깥쪽 줄 맨 위가 2번, 그 아래가 4번, 6번</b>이다.',cam:[65,40,55,25,36,6]},
+ {t:'화면 뒤 기둥에 Pi를 M2.5 나사 4개(화면 상자에 들어 있음)로 고정한다.',cam:[110,90,150,0,0,-6]},
+ {t:'27W 어댑터를 꽂는다 → 1~2분 뒤 <b>하늘색 공알 화면</b>이 뜨면 성공. 행사 내용이 비어 있는 것은 정상(서버 연결 전).',cam:[70,40,-250,-20,0,-15]}],
+ trouble:`<h4>J. 화면이 아예 안 켜진다</h4><ul><li>J-1. 전원선 핀 확인: 빨강 2번, 검정 6번. 4번(5V)과 헷갈리기 쉽다.</li><li>J-2. 리본 케이블 방향을 뒤집어 보기 전에 [멈춤] — 사진(양 끝 접점이 보이게)을 보낸다.</li></ul>
+ <h4>K. 화면은 켜지는데 검은 화면/글자만 나온다</h4><ul><li>K-1. 3분 더 기다린다(첫 부팅). K-2. ssh로 들어가 <code>systemctl --user status gongal-edge --no-pager | head -5</code> → <code>active (running)</code>인지. K-3. 결과를 복사해 보고.</li></ul>
+ <h4>L. 화면이 옆으로 누워 있다(방향이 틀림)</h4><ul><li>L-1. 사진을 보내고 [멈춤]. 화면 회전 설정은 Pi 담당이 원격으로 맞춘다.</li></ul>`},
+{id:'7',tab:'7 서보 번호',title:'7. 서보 번호 붙이기 (서보·제어 보드·12V 어댑터가 오면, 조립 전에)',g:'G7',
+ intro:'서보는 공장에서 전부 1번이다. 하나씩 7·8·9로 바꾼다. <b>앞 = 바퀴 2개 쪽 = 화면이 보는 쪽.</b><table><tr><td><b>번호</b></td><td><b>위치</b></td></tr><tr><td>7</td><td>왼쪽 앞</td></tr><tr><td>8</td><td>뒤</td></tr><tr><td>9</td><td>오른쪽 앞</td></tr></table>',
+ note:'제어 보드·서보·어댑터·Pi는 개념도예요. 보드 위 점퍼·잭·단자 자리는 실제 보드 표시로 확인하세요.',
+ steps:[
+ {t:'제어 보드(Bus Servo Adapter A)의 <b>노란 점퍼를 B</b>에 꽂는다(USB로 Pi가 제어).',cam:[-20,90,90,-8,0,12]},
+ {t:'12V: <b>어댑터 → DC 스위치 케이블 → 제어 보드 DC 잭</b>(스위치 케이블의 수 플러그가 보드 잭에 바로 맞으면 그대로. 안 맞으면 9-2의 전원 배선을 먼저 만든다). 스위치 OFF 상태로 연결 후 ON.',cam:[-60,170,240,-70,0,-10]},
+ {t:'제어 보드를 USB(A→C 케이블)로 Pi에 꽂는다. Pi 창: <code>ls /dev/ttyACM*</code> → <code>/dev/ttyACM0</code>.',cam:[150,170,120,0,0,-60]},
+ {t:'<b>서보 하나만</b> 3핀 케이블로 보드에 꽂는다. 커넥터는 한 방향으로만 들어간다.',cam:[120,140,180,60,0,-10]},
+ {t:'Pi 창:',code:'cd ~/expo-guide-cloud\n.venv-pi/bin/python -m device.nav ping\n.venv-pi/bin/python -m device.nav set-id 1 7',sub:'<code>answering IDs: [1]</code> → <code>ID 1 -> 7: ok</code>. 서보에 스티커 7.',cam:[120,140,180,60,0,-10]},
+ {t:'서보를 바꿔 <code>set-id 1 8</code> → <b>8</b>, <code>set-id 1 9</code> → <b>9</b>. 4번째(예비)는 그대로.',cam:[160,170,220,80,0,0]},
+ {t:'셋 다 꽂고(바퀴 없이): <code>ping</code> → <code>[7, 8, 9]</code>, 그다음 <code>spin 7 500 3</code>, <code>spin 8 500 3</code>, <code>spin 9 500 3</code> → 각각 3초 돈다.',cam:[150,180,230,60,0,0]}],
+ trouble:`<h4>M. <code>/dev/ttyACM0</code>이 없다</h4><ul><li>M-1. 보드 USB 케이블을 다른 단자에. M-2. 다른 케이블(데이터용). M-3. <code>ls /dev/ttyUSB*</code>에 두 개가 보이면 보드가 ttyUSB로 잡힌 것 → 명령 끝에 <code>--port /dev/ttyUSB1</code>(라이다가 아닌 쪽)을 붙인다. 모르면 [멈춤].</li></ul>
+ <h4>N. ping 결과가 <code>[]</code> (아무도 대답 안 함)</h4><ul><li>N-1. 보드 전원 불이 켜졌는지(12V 들어오는지, 스위치 ON).</li><li>N-2. 점퍼가 B인지.</li><li>N-3. 서보 케이블이 끝까지 꽂혔는지, 다른 단자에 꽂아 보기.</li><li>N-4. 그래도 <code>[]</code> → [멈춤]. 이 통신 코드는 실물에서 처음 도는 것이라 고칠 곳이 있을 수 있다. 아래 3가지를 보내면 고친 코드 zip이 온다: <code>ls /dev/ttyACM* /dev/ttyUSB*</code> 결과, 보드 사진(점퍼·불), ping 결과.</li></ul>
+ <h4>O. set-id 후 NOT answering</h4><ul><li>O-1. 서보가 하나만 꽂혀 있는지. O-2. 한 번 더. O-3. 두 번째도 안 되면 [멈춤].</li></ul>
+ <h4>P. 서보가 안 돈다 / 이상한 소리</h4><ul><li>P-1. 즉시 스위치 OFF. P-2. 서보 라벨이 12V인지. P-3. [멈춤].</li></ul>`},
+{id:'8',tab:'8 바퀴 허브',title:'8. 새 바퀴 허브 맞춰 보기 (바퀴가 오면)',g:'G8',
+ note:'가이드의 허브(wheel_hub_nexus)는 받은 폴더(gongal_print_now)에 파일이 없어서 가이드 그림을 보고 개념도로 그렸어요. 폴더의 servo_wheel_hub.stl은 READ_ME_FIRST에 “보류”로 적힌 파일이라 쓰지 않았어요. 바퀴 구멍 개수·자리도 개념도예요.',
+ steps:[
+ {t:'출력한 허브의 <b>평평한 면</b>을 바퀴 옆면에 대고 가운데를 맞춘다.',cam:[-170,70,130,-15,0,0]},
+ {t:'바퀴의 나사 구멍 <b>3개 이상이 긴 홈 위</b>에 오는지 본다.',cam:[-130,70,90,-15,0,0]},
+ {t:'바퀴를 관통하는 두께를 자로 잰다. 볼트 길이 = 두께 + 9 mm 정도(M4×25 예상). 바퀴에 든 40 mm 볼트는 길어서 쓰지 않는다.',cam:[20,120,170,0,30,0]},
+ {t:'사진 2장(양쪽) + 두께를 보내고 <b>OK를 받은 뒤</b> 3장의 허브 2개를 출력한다.',cam:[-160,60,140,-8,0,0],spin:true}],
+ trouble:`<h4>Q. 바퀴 구멍이 홈에 안 맞는다</h4><ul><li>Q-1. 사진+치수(구멍 개수, 구멍끼리 거리, 가운데 구멍 지름) → [멈춤]. 고친 허브 파일이 온다.</li></ul>`},
+{id:'91',tab:'9-1 바퀴 모듈',title:'9-1. 아래층: 바퀴 모듈 3개',g:'G9',
+ intro:NINE+'<br><br>모듈마다:',
+ note:'빨강 바닥판·모터 고정대는 실제 STL 모양이에요. 고정대가 놓이는 방향, 바닥판 위 정확한 나사 자리는 가이드 그림 참조. 7·8·9의 왼쪽/오른쪽은 로봇 뒤에서 앞(화면이 보는 쪽)을 볼 때 기준으로 그렸어요. 가이드에 기준이 따로 적혀 있지 않으니 헷갈리면 확인하세요.',
+ steps:[
+ {t:'서보 → <code>drive_motor_mount_v2_print</code> (모터 고정대): <b>M2×5 탭 나사</b> 4개. 서보 선은 안쪽으로.',m:1},
+ {t:'고정대 → <code>base_plate_layer1</code> (바닥판) 아래쪽 자리: <b>M3×12</b> 4개. 서보 축이 <b>바깥</b>.',m:2},
+ {t:'서보 원판 혼 → <code>wheel_hub_nexus</code> (바퀴 허브) 기둥 쪽: 평평한 면에서 <b>M3×14</b> 4개(머리가 작은 홈에 숨음).',m:3},
+ {t:'혼을 서보 축에 끼우고, 허브 가운데 구멍으로 드라이버를 넣어 가운데 나사(M3×6 또는 서보 상자의 나사).',m:4},
+ {t:'허브 넓은 홈에 <b>M4 너트</b> → 바퀴를 평평한 면에 대고 <b>M4 볼트</b>를 번갈아 조금씩 조인다.',m:5},
+ {t:'위치: <b>7 왼쪽 앞, 8 뒤, 9 오른쪽 앞.</b>',cam:[-60,300,340,0,-25,0]}]},
+{id:'92',tab:'9-2 전원 배선',title:'9-2. 전원 배선',g:'G9',
+ intro:NINE,
+ note:'받침·변환기를 바닥판 어디에 두는지는 가이드에 적혀 있지 않아요(가이드 그림 참조). 3D의 자리는 보기 위한 예시예요. 어댑터·스위치·Wago·변환기·제어 보드·Pi는 개념도예요.',
+ steps:[
+ {t:'<code>servo_controller_mount</code> (제어 보드 받침), <code>battery_mount</code> (배터리 받침)의 육각 구멍에 M3 너트 → 바닥판에 <b>M3×12</b>.',cam:[-40,260,260,0,0,10]},
+ {t:'제어 보드를 받침에 올리고 서보 선 3개를 꽂는다.',cam:[60,250,260,0,-5,30]},
+ {t:'그림대로 연결한다. <b>켜기 전에 사진을 보내 OK를 받는다.</b>',chain:true,cam:[180,330,330,60,0,10]},
+ {t:'변환기는 바닥판 빈자리에 M3×16+너트 또는 양면 폼테이프.',cam:[-150,220,220,-50,0,10]},
+ {t:'선이 바퀴에 닿지 않게 케이블 타이로 묶는다.',cam:[160,280,300,20,-10,0]}],
+ trouble:`<h4>R. Wago에 선이 안 들어간다/빠진다</h4><ul><li>R-1. 피복을 1 cm 벗기고 가닥을 꼬아서. R-2. 레버를 끝까지 올린 상태에서 넣는다.</li></ul>
+ <h4>S. 스위치 ON인데 보드 불이 안 켜진다</h4><ul><li>S-1. 어댑터 콘센트·플러그. S-2. Wago에서 빠진 선. S-3. 스위치 케이블 방향(어댑터 → 스위치 암 쪽). S-4. [멈춤].</li></ul>`}
+];
+const CHAIN=`<div class="chain"><div class="k3" style="border:0;background:none;padding:0"><b>전원 연결 (납땜 없음)</b>빨강 = +, 검정 = −. <span class="warn">빨강·검정을 바꾸면 보드와 Pi가 탄다.</span> 배터리를 쓰면 ①자리에 배터리 플러그를 꽂는다(나머지 같음).</div>
+<div class="k1"><b>① 12V 5A 어댑터</b>콘센트 → DC 플러그(수)</div>
+<div class="k2"><b>② DC 스위치 케이블</b><span class="warn">= 비상 정지</span></div>
+<div class="k3"><b>③ DC 암 케이블</b></div>
+<div class="kp"><b>④ Wago 221-413 +</b>빨강 3가닥: ③빨강 · ⑤빨강 · ⑥IN+</div>
+<div class="kn"><b>④ Wago 221-413 −</b>검정 3가닥: ③검정 · ⑤검정 · ⑥IN−</div>
+<div class="k5"><b>⑤ DC 수 케이블 → 서보 제어 보드 DC 잭</b>12V 그대로 → 서보 7·8·9</div>
+<div class="k5"><b>⑥ 12V→5V 5A 변환기</b>출력 USB-C → 라즈베리파이 전원 단자</div>
+<div class="k3" style="border:0;background:none;padding:0">선 끝 피복은 1 cm 벗긴다 · Wago 레버를 올리고 끝까지 넣고 내린다 · 당겨서 안 빠지면 OK · <b>켜기 전에 사진 보고</b></div></div>
+<div class="note">가이드 21쪽 그림을 옮겨 적었어요. 원본 그림의 작은 글씨가 흐려서, 실제로 연결하기 전에 종이 가이드 그림과 한 번 더 맞춰 보세요.</div>`;
+
+/* ---------- three.js 기본 ---------- */
+const view=document.getElementById('view');
+const R=new THREE.WebGLRenderer({antialias:true,alpha:true});
+R.setPixelRatio(Math.min(devicePixelRatio,2));
+view.prepend(R.domElement);
+const LR=new THREE.CSS2DRenderer();LR.domElement.className='lbls';view.appendChild(LR.domElement);
+const scene=new THREE.Scene();
+const cam=new THREE.PerspectiveCamera(38,1,1,6000);cam.position.set(200,200,-300);
+const ctl=new THREE.OrbitControls(cam,R.domElement);ctl.enableDamping=true;ctl.dampingFactor=.08;
+scene.add(new THREE.HemisphereLight(0xffffff,0x5a6270,.85));
+const dl=new THREE.DirectionalLight(0xffffff,.75);dl.position.set(200,420,-260);scene.add(dl);
+const dl2=new THREE.DirectionalLight(0xffffff,.35);dl2.position.set(-250,150,300);scene.add(dl2);
+function size(){const w=view.clientWidth,h=view.clientHeight;R.setSize(w,h,false);LR.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix()}
+const ro=new ResizeObserver(size);ro.observe(view);
+
+const MESH=[],O={},L={};
+const V=(a)=>new THREE.Vector3(...a);
+function cmesh(g,color,concept=true){const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color,roughness:.7,metalness:.05}));
+ if(concept){const e=new THREE.LineSegments(new THREE.EdgesGeometry(g,30),new THREE.LineDashedMaterial({color:0x5b6574,dashSize:3,gapSize:2}));e.computeLineDistances();m.add(e)}
+ MESH.push(m);return m}
+function box(w,h,d,c,p,cc){const m=cmesh(new THREE.BoxGeometry(w,h,d),c,cc!==false);if(p)m.position.set(...p);return m}
+function cyl(r,l,c,ax,p,seg,cc){const g=new THREE.CylinderGeometry(r,r,l,seg||32);if(ax==='x')g.rotateZ(Math.PI/2);if(ax==='z')g.rotateX(Math.PI/2);const m=cmesh(g,c,cc!==false);if(p)m.position.set(...p);return m}
+function tube(pts,c,r){const cv=new THREE.CatmullRomCurve3(pts.map(V));const m=new THREE.Mesh(new THREE.TubeGeometry(cv,64,r||1.6,8,false),new THREE.MeshStandardMaterial({color:c,roughness:.6}));MESH.push(m);return m}
+function grp(...ch){const g=new THREE.Group();ch.forEach(c=>c&&g.add(c));return g}
+function reg(k,o,parent,a,e){O[k]=o;o.userData.a=V(a||[0,0,0]);o.userData.e=V(e||a||[0,0,0]);o.userData.to=o.userData.a.clone();o.position.copy(o.userData.a);(parent||scene).add(o);return o}
+function lab(k,obj,text,cls,off){const d=document.createElement('div');d.className='lbl '+(cls||'');d.textContent=text;const o=new THREE.CSS2DObject(d);o.position.set(...(off||[0,0,0]));obj.add(o);L[k]=o;return o}
+function P(k,show,asm){const o=O[k];if(!o)return;if(show&&!o.visible)o.position.copy(o.userData.e);o.visible=show;o.userData.to.copy(asm===false?o.userData.e:o.userData.a)}
+
+/* STL 불러오기 */
+const RED=0xc8202a,loader=new THREE.STLLoader();let pend=0;
+function stl(name,holders,fix){pend++;const ld=(u,ok,_,bad)=>{try{const t=atob(window.GONGAL_STL[name]),u8=new Uint8Array(t.length);for(let i=0;i<t.length;i++)u8[i]=t.charCodeAt(i);ok(loader.parse(u8.buffer))}catch(e){bad(e)}};ld(0,g=>{fix&&fix(g);g.computeVertexNormals();holders.forEach(h=>{const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:RED,roughness:.55,metalness:0}));MESH.push(m);h.add(m)});if(--pend===0)document.getElementById('load').hidden=true},undefined,()=>{document.getElementById('load').textContent='3D 파일을 못 불러왔어요. 새로고침해 보세요.'})}
+
+/* ---------- 6장: 화면 + Pi (Pi 5 부품 자리는 사용자 사진 기준) ---------- */
+function strip(pts,w,color){const cv=new THREE.CatmullRomCurve3(pts.map(V));const N=60,pos=[],idx=[];
+ for(let i=0;i<=N;i++){const p=cv.getPoint(i/N);pos.push(p.x-w/2,p.y,p.z,p.x+w/2,p.y,p.z);if(i<N){const a=i*2;idx.push(a,a+1,a+2,a+1,a+3,a+2)}}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();
+ const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color,roughness:.5,side:THREE.DoubleSide}));MESH.push(m);return m}
+const G6=reg('G6',new THREE.Group());
+/* 화면: 뒤판이 Pi 쪽(+z), 화면 면은 -z */
+reg('disp',grp(box(90,150,10,0x23272e,[0,0,-17])),G6);
+const scr=new THREE.Mesh(new THREE.PlaneGeometry(78,134),new THREE.MeshStandardMaterial({color:0x0c0f14,roughness:.3}));scr.rotation.y=Math.PI;scr.position.z=-22.1;O.disp.add(scr);MESH.push(scr);
+lab('dispL',O.disp,'Touch Display 2 화면 (개념도)','c',[0,80,-17]);
+const scrL=lab('scrL',O.disp,'하늘색 공알 화면','big',[0,0,-26]);
+O.disp.add(box(16,4,2,0x444444,[-10.5,-62,-11.5]),box(8,4,2,0xeeeeee,[15,58,-11.5]));
+lab('dconL',O.disp,'화면 쪽 단자 (자리: 화면 설명서 그림 참조)','c',[0,-74,-10]);
+const HOLES=[[24.5,39],[-24.5,39],[24.5,-19],[-24.5,-19]];
+reg('so',grp(...HOLES.map(([x,y])=>cyl(2.6,11.2,0xb8bcc4,'z',[x,y,-6.4]))),G6);lab('soL',O.so,'화면 뒤 기둥 4개','',[-40,-19,-6]);
+/* Pi 5: 세로, USB 아래, 40핀 오른쪽 (사진과 같은 방향) */
+const pi=reg('pi6',grp(box(56,85,1.6,0x1f7a3a,null,false)),G6);
+lab('piL',pi,'라즈베리파이 5 (USB가 아래)','',[0,52,4]);
+pi.add(box(16,21,13.5,0xcfd2d6,[-17,-35,7.6],false),box(13,17,16,0xcfd2d6,[3,-37,8.8],false),box(13,17,16,0xcfd2d6,[20,-37,8.8],false));
+lab('usbL',pi,'USB·랜 단자 (아래쪽)','',[0,-52,10]);
+const PIN={};pi.add(box(5.2,51,2.5,0x111111,[24.45,13.4,2]));
+for(let i=0;i<20;i++){const y=38.5-i*2.54;const a=box(.7,.7,8,0xd8b040,[25.72,y,5],false),b=box(.7,.7,8,0xd8b040,[23.18,y,5],false);pi.add(a,b);PIN[(i+1)*2]=a;PIN[i*2+1]=b}
+lab('p2',PIN[2],'2번 ← 빨강','big',[11,0,4]);lab('p4',PIN[4],'4번 (5V)','',[11,0,4]);lab('p6',PIN[6],'6번 ← 검정','big',[11,0,4]);
+lab('hdrL',pi,'40핀: 오른쪽에 세로로','',[34,-6,6]);lab('outL',pi,'바깥쪽 줄','',[40,42,8]);
+reg('cool',grp(box(32,15,8,0xc9cdd2,[-4,22,5.2]),box(32,32,9,0xb4b9bf,[6,5,5.3]),cyl(11,1,0x202326,'z',[7,5,10.4])),pi);lab('coolL',O.cool,'쿨러','',[-4,32,10]);
+reg('fan',grp(tube([[18,-8,7],[21,-12,4],[20.5,-14,2.2]],0xe0b030,.6),box(5,3,3,0xf4f4f4,[20.5,-14.5,2.3])),pi);lab('fanL',O.fan,'팬 선 (꽂혔는지 보기)','',[30,-20,4]);
+pi.add(box(9,4,3.3,0xcfd2d6,[-26,21,2.5],false),box(7,3.5,3,0xcfd2d6,[-26,10,2.3],false),box(7,3.5,3,0xcfd2d6,[-26,-1,2.3],false));
+lab('pwrL',pi,'전원 단자 (USB-C)','',[-44,21,3]);
+/* CAM/DISP 단자 2개 + 검은 잠금 막대 */
+reg('cam',grp(box(16,3,2.4,0xf2f2f2,[-10.5,-7.5,2]),box(16,3,2.4,0xf2f2f2,[-10.5,-12.6,2])),pi);
+lab('camL',O.cam,'CAM/DISP 단자 2개 (둘 중 하나)','big',[-40,-2,4]);
+reg('latch',box(16,1.1,1.4,0x111111,null,false),pi,[-10.5,-8.8,3.4],[-10.5,-8.8,6.4]);
+O.cam.add(box(16,1.1,1.4,0x111111,[-10.5,-13.9,3.4],false));
+lab('latchL',O.latch,'검은 잠금 막대','',[14,-2,3]);
+/* 주황 리본 케이블 (Touch Display Cable Standard–Mini, 좁은 Mini 끝 → Pi) */
+const rib=grp(strip([[-10.5,-62,-12.5],[-10.5,-56,-2],[-10.5,-50,18],[-10.5,-30,17],[-10.5,-17,5],[-10.5,-10,2.2]],11,0xd98a1e));
+rib.add(box(11,3,.3,0xe8c050,[-10.5,-9.4,2.2],false));
+reg('ribbon',rib,G6,[0,0,0],[0,-6,0]);lab('ribL',rib,'주황 리본 케이블: 좁은 Mini 끝 → Pi','r',[-10.5,-40,22]);
+const phaseL=lab('phaseL',pi,'','big',[-10.5,-24,14]);
+lab('dirL',pi,'금속 접점 방향: 화면 설명서 그림대로','',[-10.5,-30,4]);
+/* 빨강·검정 전원선 + 흰 꽂이 (사진 기준) */
+const hy=38.5-2.54;
+const pw=grp(box(2.6,8.4,7,0xf4f4f4,[25.72,hy,12.5]),
+ tube([[25.72,38.5,16],[26,46,24],[20,60,10],[15,60,-11]],0xd22a2a,.8),
+ tube([[25.72,33.42,16],[27,44,26],[18,62,12],[14,59,-11]],0x1a1a1a,.8));
+reg('pwire',pw,pi,[0,0,0],[0,0,24]);lab('pwL',pw,'흰 꽂이: 빨강 2번 · 검정 6번','',[34,hy,20]);
+reg('sc6',grp(...HOLES.map(([x,y])=>{const g=grp(cyl(2.3,1.6,0x111111,'z',[x,y,1.6]),cyl(1.25,6,0x111111,'z',[x,y,-1.4]));return g})),pi,[0,0,0],[0,0,30]);
+lab('scL',O.sc6,'검은 M2.5 나사 ×4','',[-38,39,8]);
+/* 흰 27W 어댑터 HT-PD27W + 흰 USB-C 선 */
+const ad=grp(box(42,72,26,0xf3f3f3),cyl(2,14,0xc0c4c9,'z',[0,10,-20],12),cyl(2,14,0xc0c4c9,'z',[0,-10,-20],12));
+reg('ad6',ad,G6,[-110,30,10],[-95,-30,10]);lab('adL',ad,'흰 27W 어댑터 HT-PD27W','',[0,44,0]);lab('offL',ad,'Pi 전원 뽑은 상태','r',[0,-44,0]);
+reg('ad6c',tube([[-89,30,10],[-60,40,6],[-40,24,3],[-31,21,2.5]],0xf0f0f0,1.6),G6);
+let latchAnim=false;
+function hook6(tt){if(!latchAnim)return;const ph=Math.floor((tt%6)/2);
+ O.latch.userData.to.copy(ph<2?O.latch.userData.e:O.latch.userData.a);
+ O.ribbon.userData.to.copy(ph===0?O.ribbon.userData.e:O.ribbon.userData.a);
+ const t=['① 검은 잠금 막대를 살짝 들고','② 끝까지 밀고','③ 막대를 내린다'][ph];if(phaseL.element.textContent!==t)phaseL.element.textContent=t}
+function st6(i){const k=i+1;
+ P('disp',true);P('so',true);P('pi6',true);P('cool',true);P('fan',true);P('cam',true);P('latch',true);
+ P('ribbon',k>=3);P('pwire',k>=4);P('sc6',k>=5);
+ P('ad6',true,k>=6);P('ad6c',k>=6);latchAnim=k===3;
+ scr.material.color.setHex(k>=6?0x86c9ef:0x0c0f14);
+ return {hl:[[],['cool','fan'],['cam','latch'],['pwire'],['sc6','so'],['ad6','ad6c']][i],
+  l:[['piL','adL','offL','usbL','pwrL'],['coolL','fanL','piL'],['camL','latchL','ribL','phaseL','dirL'],['p2','p4','p6','hdrL','outL','pwL'],['scL','soL','dispL'],['scrL','adL','dispL']][i]}}
+
+/* ---------- 7장: 제어 보드 + 서보 ---------- */
+const G7=reg('G7',new THREE.Group());
+reg('brd',grp(box(50,2,40,0x1d3d8f)),G7);lab('brdL',O.brd,'제어 보드 Bus Servo Adapter A (개념도)','c',[0,8,22]);
+[[-14,'A'],[-6,'B']].forEach(([x,t],j)=>{O.brd.add(box(1,6,1,0xd8b040,[x-4,3,12],false),box(1,6,1,0xd8b040,[x,3,12],false));lab('jp'+t,O.brd,t,'',[x-2,10,6])});
+O.brd.add(box(1,6,1,0xd8b040,[-2,3,12],false));
+reg('jmp',box(6,5,3,0xf2c200,null),O.brd,[-8,5,12],[-8,30,12]);lab('jmpL',O.jmp,'노란 점퍼 → B','big',[0,12,0]);
+reg('jack',box(10,9,12,0x111111),O.brd,[-28,5,-5]);lab('jackL',O.jack,'DC 잭','',[-6,10,0]);
+reg('usb7',box(8,4,10,0xc9ccd2),O.brd,[0,3,-22]);
+const ports=[0,1,2,3].map(i=>{const p=box(3,6,8,0xf4f4f4,[24,4,-12+i*8]);O.brd.add(p);return p});
+lab('portL',O.brd,'서보 단자','',[30,10,-16]);
+reg('ad7',grp(box(45,30,30,0x2b2b2b)),G7,[-170,15,-10],[-230,15,-10]);lab('ad7L',O.ad7,'12V 어댑터 (개념도)','c',[0,24,0]);
+reg('sw',grp(box(18,9,12,0xc8232c)),G7,[-95,5,-10],[-95,40,-10]);lab('swL',O.sw,'DC 스위치 케이블 (개념도): OFF로 연결 후 ON','c',[0,14,0]);
+reg('c12',grp(tube([[-147,10,-10],[-120,4,-10],[-104,5,-10]],0x222222,1.6),tube([[-86,5,-10],[-60,4,-8],[-34,5,-5]],0x222222,1.6)),G7);
+reg('pi7',grp(box(85,1.6,56,0x1f7a3a)),G7,[0,0,-130],[0,0,-190]);lab('pi7L',O.pi7,'라즈베리파이 (개념도)','c',[0,10,-20]);
+reg('cusb',tube([[0,3,-27],[0,10,-60],[0,4,-102]],0x333333,1.6),G7);lab('cusbL',O.cusb,'USB (A→C) → /dev/ttyACM0','',[0,16,-64]);
+const SV=[],SZ=[-55,-15,25,65];
+for(let i=0;i<4;i++){const horn=cyl(9,2,0xeeeeee,'y',[10,18,0]);horn.add(box(2,1,14,0x999999,[0,1.2,0],false));
+ const s=reg('s'+i,grp(box(40,34,24,0x26292e),horn),G7,[110,0,SZ[i]],[110,0,SZ[i]]);s.userData.horn=horn;SV.push(s);
+ lab('stk'+i,s,['7','8','9','1 (예비)'][i],i<3?'big':'',[0,24,14]);
+ reg('cs'+i,tube([[25.5,4,-12+i*8],[50,10,(-12+i*8+SZ[i])/2],[90,6,SZ[i]]],0x444444,1.2),G7)}
+lab('s0L',O.s0,'서보 (개념도)','c',[-10,-24,0]);
+lab('spareL',O.s3,'4번째(예비)는 그대로','',[0,-24,0]);
+let spinOn=false;
+function st7(i){const k=i+1;
+ P('brd',true);P('jmp',true,true);P('jack',true);P('usb7',true);
+ P('ad7',k>=2);P('sw',k>=2);P('c12',k>=2);P('pi7',k>=3);P('cusb',k>=3);
+ for(let j=0;j<4;j++){P('s'+j,k>=4&&(k>=6||j===0));}
+ P('cs0',k===4||k===5||k===7);P('cs1',k===7);P('cs2',k===6||k===7);P('cs3',false);
+ spinOn=k===7;
+ const l=[['jmpL','jpA','jpB','brdL'],['ad7L','swL','jackL','brdL'],['pi7L','cusbL'],['s0L','portL'],['stk0','s0L'],['stk0','stk1','stk2','spareL'],['stk0','stk1','stk2','spareL']][i];
+ return {hl:[['jmp'],['sw','jack'],['cusb'],['cs0','s0'],['s0'],['s1','s2'],['s0','s1','s2']][i],l}}
+
+/* ---------- 8장: 허브 + 바퀴 ---------- */
+const G8=reg('G8',new THREE.Group());
+const wh=grp(cyl(50,26,0x1b1b1b,'x',[0,0,0],48));
+const holes=[];for(let j=0;j<6;j++){const a=j*Math.PI/3;const h=cyl(2.2,1,0xffd400,'x',[-13.6,18*Math.sin(a),18*Math.cos(a)],12,false);holes.push(h);wh.add(h)}
+reg('wh',wh,G8);lab('whL',wh,'바퀴 (개념도)','c',[0,60,0]);lab('holeL',wh,'바퀴 나사 구멍 (개념도)','',[-16,-26,0]);
+const hub=grp(cyl(28,5,0x4a78c2,'x'),cyl(13,8,0x4a78c2,'x',[-6.5,0,0]));
+for(let j=0;j<8;j++){const s=box(.8,4,14,0x0d1a2e,null,false);const a=j*Math.PI/4;s.position.set(2.6,18*Math.sin(a),18*Math.cos(a));s.rotation.x=-a;hub.add(s)}
+reg('hub8',hub,G8,[-15.6,0,0],[-90,0,0]);lab('hubL',hub,'허브 wheel_hub_nexus (개념도)','c',[-4,36,0]);lab('flatL',hub,'평평한 면 → 바퀴 쪽','',[4,-34,0]);
+const dim=grp(box(26,.6,.6,0xc8202a,[0,57,0],false),box(.6,8,.6,0xc8202a,[-13,57,0],false),box(.6,8,.6,0xc8202a,[13,57,0],false));
+reg('dim',dim,G8);lab('dimL',dim,'두께 (자로 잰다)','r',[0,66,0]);lab('boltL',dim,'볼트 길이 = 두께 + 9 mm 정도','big',[0,-118,0]);
+let autoSpin=false;
+function st8(i){const k=i+1;P('wh',true);P('hub8',true,true);P('dim',k===3);autoSpin=k===4;O.hub8.traverse(x=>{if(x.isMesh){x.material.transparent=k===2;x.material.opacity=k===2?.35:1}});
+ return {hl:[['hub8'],[],['dim'],[]][i],holes:k===2,l:[['whL','hubL','flatL'],['holeL','hubL'],['dimL','boltL','whL'],['hubL','whL']][i]}}
+
+/* ---------- 9장: 바닥판 + 바퀴 모듈 + 전원 ---------- */
+const G9=reg('G9',new THREE.Group());
+const plate=reg('plate',new THREE.Group(),G9,[0,0,0],[0,-120,0]);
+const plateM=new THREE.Group();plateM.rotation.x=-Math.PI/2;plate.add(plateM);lab('plateL',plate,'base_plate_layer1 (바닥판)','r',[0,4,95]);
+const mountHolders=[];
+const MODS={m7:150,m8:270,m9:30},MR=72;
+function modWorld(a,p){const r=a*Math.PI/180,c=Math.cos(r),s=Math.sin(r);return[MR*c+p[0]*c+p[2]*s,-7+p[1],-MR*s-p[0]*s+p[2]*c]}
+for(const [m,a] of Object.entries(MODS)){
+ const rad=a*Math.PI/180;
+ const g=reg(m,new THREE.Group(),G9,[MR*Math.cos(rad),-7,-MR*Math.sin(rad)],[MR*Math.cos(rad),-90,-MR*Math.sin(rad)]);g.rotation.y=rad;
+ const mg=reg(m+'.mnt',new THREE.Group(),g,[0,0,0],[0,-70,0]);
+ const mh=new THREE.Group();mh.rotation.y=Math.PI/2;mg.add(mh);mountHolders.push(mh);
+ const sv=reg(m+'.servo',grp(box(30,30,22,0x26292e,[-3,-24,0]),cyl(3,6,0xdddddd,'x',[14.5,-24,0]),tube([[-18,-24,0],[-28,-20,0],[-42,-15,0]],0x111111,1.2)),mg,[0,0,0],[0,-60,0]);
+ reg(m+'.m2',grp(...[[-14,21],[-34,21],[-14,-21],[-34,-21]].map(([y,z])=>cyl(1,5,0x9aa0a8,'z',[5,y,z],12))),mg,[0,0,0],[0,0,0]);
+ reg(m+'.m3',grp(...[[-10,-15],[10,-15],[-10,15],[10,15]].map(([x,z])=>cyl(1.5,12,0x9aa0a8,'y',[x,2,z],12))),g,[0,0,0],[0,45,0]);
+ const hg=reg(m+'.hub',grp(cyl(12,8,0x4a78c2,'x',[24,0,0]),cyl(28,5,0x4a78c2,'x',[30.5,0,0])),g,[0,-24,0],[70,-24,0]);
+ reg(m+'.horn',cyl(10,2.5,0xeeeeee,'x'),hg,[18.8,0,0],[-6,0,0]);
+ reg(m+'.m314',grp(...[[7,0],[-7,0],[0,7],[0,-7]].map(([y,z])=>cyl(1.5,14,0x9aa0a8,'x',[0,y,z],12))),hg,[26,0,0],[52,0,0]);
+ reg(m+'.csc',cyl(1.5,6,0xd8b040,'x',null,12),hg,[22,0,0],[60,0,0]);
+ reg(m+'.wheel',cyl(50,26,0x1b1b1b,'x',null,48),g,[46,-24,0],[140,-24,0]);
+ const B=[0,1,2].map(j=>[18*Math.sin(j*2.094),18*Math.cos(j*2.094)]);
+ reg(m+'.nut',grp(...B.map(([y,z])=>cyl(3.6,3,0x9aa0a8,'x',[31.5,y-24,z],6))),g,[0,0,0],[0,0,60]);
+ reg(m+'.m4',grp(...B.map(([y,z])=>cyl(2,25,0x9aa0a8,'x',[47,y-24,z],12))),g,[0,0,0],[90,0,0]);
+ if(m==='m7'){lab('L.mnt',mg,'drive_motor_mount_v2_print (모터 고정대)','r',[0,-52,-30]);lab('L.servo',sv,'서보 (개념도)','c',[-4,-44,10]);lab('L.cable',sv,'서보 선 → 안쪽','',[-44,-10,0]);lab('L.shaft',sv,'서보 축 → 바깥','',[22,-34,0]);
+  lab('L.m2',O[m+'.m2'],'M2×5 탭 나사 ×4','',[6,-2,24]);lab('L.m3',O[m+'.m3'],'M3×12 ×4','',[0,16,0]);lab('L.hub',hg,'wheel_hub_nexus 허브 (개념도)','c',[30,36,0]);lab('L.horn',O[m+'.horn'],'서보 원판 혼','',[0,-16,0]);
+  lab('L.m314',O[m+'.m314'],'M3×14 ×4','',[0,14,14]);lab('L.csc',O[m+'.csc'],'가운데 나사 M3×6','',[0,-12,0]);lab('L.wheel',O[m+'.wheel'],'바퀴 (개념도)','c',[0,58,0]);lab('L.m4',O[m+'.m4'],'M4 볼트 + M4 너트','',[0,-30,0])}
+ lab('N.'+m,O[m+'.wheel'],{m7:'7 왼쪽 앞',m8:'8 뒤',m9:'9 오른쪽 앞'}[m],'big',[0,-60,0]);
+}
+const arrow=new THREE.ArrowHelper(new THREE.Vector3(0,0,-1),new THREE.Vector3(0,3,-20),70,0xe0b400,18,12);
+reg('front',grp(arrow),G9);lab('frontL',O.front,'앞 = 바퀴 2개 쪽 = 화면이 보는 쪽','big',[0,8,-100]);
+/* 9-2 */
+const cmH=new THREE.Group();cmH.rotation.x=-Math.PI/2;reg('cmnt',grp(cmH),G9,[0,6,50],[0,90,50]);lab('cmL',O.cmnt,'servo_controller_mount (제어 보드 받침)','r',[0,16,26]);
+const bmH=new THREE.Group();bmH.rotation.x=-Math.PI/2;reg('bmnt',grp(bmH),G9,[-5,3.5,-35],[-5,90,-35]);lab('bmL',O.bmnt,'battery_mount (배터리 받침)','r',[0,20,0]);
+reg('brd9',grp(box(45,2,32,0x1d3d8f)),G9,[0,13,50],[0,80,50]);lab('brd9L',O.brd9,'제어 보드 (개념도)','c',[0,10,-12]);
+const swires=[];for(const [m,a] of Object.entries(MODS)){const d=a+(a===270?-22:22);const r=x=>x*Math.PI/180;
+ const pts=[[18*Math.cos(r(a))*0+20,15,50+ (m==='m8'?6:m==='m7'?-6:0)],[60*Math.cos(r(d)),14,-60*Math.sin(r(d))],[104*Math.cos(r(d)),4,-104*Math.sin(r(d))],[104*Math.cos(r(d)),-16,-104*Math.sin(r(d))],modWorld(a,[-42,-15,0])];
+ swires.push(tube(pts,0x555555,1.1))}
+reg('sw9',grp(...swires),G9);lab('sw9L',O.sw9,'서보 선 3개','',[20,22,30]);
+const W=grp();
+W.add(box(45,28,30,0x2b2b2b,[200,15,0]),box(18,9,12,0xc8232c,[145,6,0]),cyl(5,14,0x222222,'x',[112,5,0]));
+W.add(tube([[177,10,0],[160,6,0],[154,6,0]],0x222222,1.6),tube([[136,6,0],[125,5,0],[119,5,0]],0x222222,1.6));
+W.add(tube([[105,5,-1.5],[85,6,-8],[70,6,-10]],0xd22a2a,1.2),tube([[105,5,1.5],[85,6,10],[70,6,14]],0x222222,1.2));
+const wago=(z,lever)=>{const g=grp(box(19,9,15,0xe8eef4,[60,6,z]));for(let j=0;j<3;j++)g.add(box(4,3,4,0xf08a1c,[60-6+j*6,12,z],false));return g};
+W.add(wago(-10),wago(14));
+W.add(tube([[51,6,-12],[40,12,10],[35,15,40],[32,15,48]],0xd22a2a,1.1),tube([[51,6,12],[42,10,30],[34,14,46],[32,15,51]],0x222222,1.1));
+W.add(cyl(4,12,0x222222,'x',[30,15,50]));
+W.add(tube([[51,6,-8],[20,18,-8],[-20,14,0],[-31,8,8]],0xd22a2a,1.1),tube([[51,6,16],[20,16,18],[-20,12,14],[-31,8,12]],0x222222,1.1));
+reg('wire',W,G9);
+lab('w1',W,'① 12V 5A 어댑터','',[200,40,0]);lab('w2',W,'② DC 스위치 케이블 = 비상 정지','r',[145,22,0]);lab('w3',W,'③ DC 암 케이블','',[112,-12,0]);
+lab('w4p',W,'④ Wago +','r',[60,26,-16]);lab('w4n',W,'④ Wago −','',[60,-8,22]);lab('w5',W,'⑤ DC 수 → 보드 DC 잭','',[30,30,62]);
+reg('conv',grp(box(45,14,22,0x3a4a5a)),G9,[-55,7,10],[-55,7,10]);lab('w6',O.conv,'⑥ 12V→5V 5A 변환기 (개념도)','c',[0,16,-16]);
+reg('c6usb',tube([[-78,7,10],[-95,40,10],[-80,95,10],[-60,108,10]],0x333333,1.4),G9);
+reg('pi9',grp(box(56,3,85,0x1f7a3a)),G9,[-60,112,10]);O.pi9.children[0].material.transparent=true;O.pi9.children[0].material.opacity=.45;lab('pi9L',O.pi9,'라즈베리파이 전원 단자 (위층, 개념도)','c',[0,10,0]);
+reg('cs16',grp(cyl(1.5,16,0x9aa0a8,'y',[-72,0,10],12),cyl(1.5,16,0x9aa0a8,'y',[-38,0,10],12)),G9,[0,8,0],[0,50,0]);lab('cs16L',O.cs16,'M3×16 + 너트 또는 양면 폼테이프','',[-55,22,30]);
+const ties=grp();[[60,14,-23],[96,4,-55],[-40,14,-18],[104,-4,-5],[20,17,-6]].forEach(p=>{const t=new THREE.Mesh(new THREE.TorusGeometry(4,1,8,20),new THREE.MeshStandardMaterial({color:0xf5f5f5}));t.position.set(...p);t.rotation.y=Math.random()*3;MESH.push(t);ties.add(t)});
+reg('ties',ties,G9);lab('tiesL',ties,'케이블 타이','',[96,16,-55]);
+
+function st9(sub,i){const k=i+1,mods=Object.keys(MODS);
+ const in91=sub==='91';
+ P('plate',!in91||k>=2);
+ for(const m of mods){const show=!in91||k>=6||m==='m7';P(m,show);const s=(in91&&k<6&&m==='m7')?k:6;
+  P(m+'.mnt',true,s>=2);P(m+'.servo',true);P(m+'.m2',true);P(m+'.m3',s>=2);P(m+'.hub',s>=3,s>=4);P(m+'.horn',s>=3);P(m+'.m314',s>=3);P(m+'.csc',s>=4);P(m+'.wheel',s>=5);P(m+'.nut',s>=5);P(m+'.m4',s>=5)}
+ P('front',!in91||k>=6);
+ const j=in91?0:k;
+ P('cmnt',j>=1);P('bmnt',j>=1);P('brd9',j>=2);P('sw9',j>=2);P('wire',j>=3);P('conv',j>=3);P('c6usb',j>=3);P('pi9',j>=3);P('cs16',j===4);P('ties',j>=5);
+ if(in91){const a=150*Math.PI/180,o=[Math.cos(a),0,-Math.sin(a)],t=[-Math.sin(a),0,-Math.cos(a)];
+  const focus=[[-10,-60,0],[0,-20,0],[50,-24,0],[30,-24,0],[45,-24,0]][Math.min(i,4)];
+  const f=modWorld(150,focus);
+  if(k<6){CH[3].steps[i].cam=[f[0]+o[0]*150+t[0]*120,f[1]+90,f[2]+o[2]*150+t[2]*120,...f]}
+  return {hl:[['m7.servo','m7.m2'],['m7.mnt','m7.m3'],['m7.horn','m7.m314'],['m7.hub','m7.csc'],['m7.nut','m7.m4','m7.wheel'],['m7','m8','m9']][i],
+   l:[['L.mnt','L.servo','L.cable','L.m2'],['L.mnt','L.m3','L.shaft','plateL'],['L.hub','L.horn','L.m314'],['L.hub','L.csc','L.shaft'],['L.wheel','L.m4'],['N.m7','N.m8','N.m9','frontL','plateL']][i]}}
+ return {hl:[['cmnt','bmnt'],['brd9','sw9'],['wire','conv'],['conv','cs16'],['ties']][i],
+  l:[['cmL','bmL','plateL'],['brd9L','sw9L','cmL'],['w1','w2','w3','w4p','w4n','w5','w6','pi9L'],['w6','cs16L'],['tiesL','N.m7','N.m8','N.m9']][i]}}
+
+stl('base_plate_layer1',[plateM]);
+stl('drive_motor_mount_v2_print',mountHolders,g=>g.translate(-23.75,-45.5,-17.4));
+stl('servo_controller_mount',[cmH],g=>g.translate(0,0,0));
+stl('battery_mount',[bmH]);
+
+/* ---------- 화면 상태 ---------- */
+const STATE={G6:st6,G7:st7,G8:st8};
+let ci=0,si=0,camGoal=null,camT=1,camFrom=null,hlSet=new Set(),holeHl=false;
+const tabs=document.getElementById('tabs'),panel=document.getElementById('panel');
+tabs.innerHTML=CH.map((c,j)=>`<button data-c="${j}">${c.tab}</button>`).join('');
+tabs.onclick=e=>{const b=e.target.closest('button');if(b)go(+b.dataset.c,0)};
+function render(){const c=CH[ci];
+ tabs.querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-current',j===ci));
+ panel.innerHTML=`<h2>${c.title}</h2>${c.intro?`<div class="intro">${c.intro}</div>`:''}<ol class="steps">${c.steps.map((s,j)=>`<li data-n="${j+1}" data-s="${j}" class="${j===si?'on':''}">${s.t}${s.sub?`<div class="sub">${s.sub}</div>`:''}${s.code&&j===si?`<pre><code>${s.code.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</code></pre>`:''}${s.chain&&j===si?CHAIN:''}</li>`).join('')}</ol>
+ ${c.note?`<div class="note">${c.note}</div>`:''}${c.trouble?`<details><summary>안 될 때</summary>${c.trouble}</details>`:''}`;
+ document.getElementById('pos').textContent=`${c.tab.split(' ')[0]}장 · ${si+1} / ${c.steps.length}`;
+ document.getElementById('prev').disabled=ci===0&&si===0;
+ document.getElementById('next').disabled=ci===CH.length-1&&si===c.steps.length-1;
+ const on=panel.querySelector('li.on');if(on&&innerWidth>860)on.scrollIntoView({block:'nearest'});
+}
+panel.onclick=e=>{const li=e.target.closest('li[data-s]');if(li)go(ci,+li.dataset.s)};
+function apply(snap){const c=CH[ci];
+ ['G6','G7','G8','G9'].forEach(g=>O[g].visible=g===c.g);
+ const r=c.g==='G9'?st9(c.id,si):STATE[c.g](si);
+ if(snap)Object.values(O).forEach(o=>o.position.copy(o.userData.to));
+ hlSet=new Set();(r.hl||[]).forEach(k=>O[k]&&O[k].traverse(x=>x.isMesh&&hlSet.add(x)));
+ holeHl=!!r.holes;
+ const show=new Set(r.l||[]);for(const [k,o] of Object.entries(L))o.element.classList.toggle('off',!show.has(k)||!visibleChain(o));
+ const s=c.steps[si];if(s.cam){camFrom=[cam.position.clone(),ctl.target.clone()];camGoal=[V(s.cam.slice(0,3)),V(s.cam.slice(3))];camT=0}
+ render();try{localStorage.setItem('gongal3d',JSON.stringify([ci,si]))}catch(e){}
+}
+function visibleChain(o){let p=o.parent;while(p){if(!p.visible)return false;p=p.parent}return true}
+function go(c,s){const changed=c!==ci;ci=c;si=s;if(changed){if(s>0){si=s-1;apply(true);si=s}else{Object.values(O).forEach(o=>{if(!['G6','G7','G8','G9'].includes(o.name))o.visible=false});}}apply(false)}
+document.getElementById('prev').onclick=()=>{if(si>0)go(ci,si-1);else if(ci>0)go(ci-1,CH[ci-1].steps.length-1)};
+document.getElementById('next').onclick=()=>{if(si<CH[ci].steps.length-1)go(ci,si+1);else if(ci<CH.length-1)go(ci+1,0)};
+addEventListener('keydown',e=>{if(e.key==='ArrowRight')document.getElementById('next').click();if(e.key==='ArrowLeft')document.getElementById('prev').click()});
+ctl.addEventListener('start',()=>{camT=1});
+['G6','G7','G8','G9'].forEach(g=>O[g].name=g);
+
+const clock=new THREE.Clock(),hc=new THREE.Color(0xffc400);let tt=0;
+function frame(){const dt=Math.min(clock.getDelta(),.05);tt+=dt;
+ hook6(tt);for(const o of Object.values(O))o.position.lerp(o.userData.to,.1);
+ if(camT<1&&camGoal){camT=Math.min(1,camT+dt/1.1);const e=1-Math.pow(1-camT,3);cam.position.lerpVectors(camFrom[0],camGoal[0],e);ctl.target.lerpVectors(camFrom[1],camGoal[1],e)}
+ const p=.35+.35*Math.sin(tt*5);
+ for(const m of MESH){const em=m.material.emissive;if(!em)continue;if(hlSet.has(m))em.copy(hc).multiplyScalar(p);else em.setHex(0)}
+ if(holeHl)holes.forEach(h=>h.material.emissive.copy(hc).multiplyScalar(p));
+ if(spinOn){const w=Math.floor((tt%9)/3);SV.forEach((s,j)=>{if(j===w)s.userData.horn.rotation.y+=dt*4})}
+ ctl.autoRotate=autoSpin&&camT>=1;ctl.autoRotateSpeed=2.2;
+ ctl.update();R.render(scene,cam);LR.render(scene,cam);requestAnimationFrame(frame)}
+size();
+let start=[0,0];try{const s=JSON.parse(localStorage.getItem('gongal3d'));if(Array.isArray(s)&&CH[s[0]]&&CH[s[0]].steps[s[1]])start=s}catch(e){}
+ci=-1;go(start[0],start[1]);
+frame();
+}
+</script>
+
+</body></html>
